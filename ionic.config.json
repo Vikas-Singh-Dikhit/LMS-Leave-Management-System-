@@ -1,0 +1,7 @@
+{
+  "name": "leaveManagementSystem",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
