@@ -1,0 +1,118 @@
+<app-header></app-header>
+
+<ion-content class="content font-poppins">
+  @if (loaderService.isLoading()) {
+    <app-skeleton-loader></app-skeleton-loader>
+  }
+
+  <ng-container>
+    <div class="status-container">
+      <div class="filter-btn-container">
+        <p-button 
+          *ngFor="let filter of filters" 
+          [label]="filter.label" 
+          [severity]="selectedStatus() === filter.value ? 'primary' : 'secondary'"
+          [class.active]="selectedStatus() === filter.value"
+          (click)="setFilter(filter.value)">
+        </p-button>
+      </div>    
+      
+
+      <ng-container *ngIf="filteredLeaveStatusData()?.length; else noData">
+        <p-card *ngFor="let item of filteredLeaveStatusData()" class="p-card card-containers">
+          <p-header>
+            <div>
+              <div class="flex-container">
+                <h4 class="p-card-title">{{ item?.leave_category ?? 'N/A' | titlecase }} Leave</h4>
+                <h4 class="p-card-title">{{ item?.employee_name ?? 'N/A' | titlecase }}</h4>
+              </div>
+              <p class="p-card-subtitle">
+                <span>Total number of leaves: {{ item?.date }}</span>
+                <p-tag severity="info">{{ item?.leave_days }}</p-tag>
+              </p>
+            </div>
+            <p-button (click)="openEmployeeDialog(item)" label="View Detail's" variant="text" severity="secondary"></p-button>
+          </p-header>
+        </p-card>
+      </ng-container>
+
+      <ng-template #noData>
+        <div class="no-data-message">
+          <p>You don't have Past Leave.</p>
+        </div>
+      </ng-template>
+    </div>
+  </ng-container>
+</ion-content>
+
+<p-dialog 
+  [header]="selectedEmployee()?.employee_name + ' Leave Details'"
+  [(visible)]="displayEmployeeDialog"
+  [modal]="true"
+  [style]="{ width: '80%' }"
+  class="employee-leave-dialog"
+>
+  <ng-container *ngIf="selectedEmployee()">
+    <p-card class="employee-card employee_month_dashboard mt-1em">
+      <div class="table-container">
+        <div class="applied-leaves-heading"><strong>Applied Leave's:</strong></div>
+        <p-table [value]="selectedEmployee()?.leave_request_data" class="status-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="custom-heading">Leave Date</th>
+              <th class="custom-heading">Leave Type</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-leave>
+            <tr>
+              <td>{{ leave?.date }}</td>
+              <td>
+                {{ leave?.leaveType }}
+                @if (leave?.halfDayType) {
+                  <span>({{ leave?.halfDayType === 'First Half' ? 'I' : 'II' }})</span>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <div class="card-item">
+        <strong>Description</strong>
+        <span>{{ selectedEmployee()?.description }}</span>
+      </div>
+
+      <div *ngIf="selectedEmployee()?.rejected_name && selectedEmployee()?.rejected_name !== 'N/A' ||
+                   selectedEmployee()?.rejected_reason && selectedEmployee()?.rejected_reason !== 'N/A'">
+        <div class="card-item">
+          <strong>Rejector Name:</strong>
+          <span>{{ selectedEmployee()?.rejected_name }}</span>
+        </div>
+        <div *ngIf="selectedEmployee()?.rejected_reason && selectedEmployee()?.rejected_reason !== 'N/A'" class="card-item">
+          <strong>Reject Reason:</strong>
+          <span>{{ selectedEmployee()?.rejected_reason }}</span>
+        </div>
+      </div>
+      @if (selectedStatus() === 'Pending' && !showRejectInput()) {
+        <div class="action-buttons">
+          <p-button label="Approve" severity="success" (click)="approveLeave(selectedEmployee())"></p-button>
+          <p-button label="Reject" severity="danger" (click)="showRejectInput.set(true)"></p-button>
+        </div>
+      }
+      <div *ngIf="showRejectInput()" class="reject-reason">
+        <textarea 
+        pInputTextarea
+        name="rejectReason"
+        [ngModel]="rejectReason()"
+        (ngModelChange)="rejectReason.set($event)"
+        placeholder="Enter rejection reason"
+        rows="3">
+      </textarea>
+      <div class="reject-btn-container">
+        <p-button label="Reject" severity="danger" (click)="rejectLeave(selectedEmployee())"></p-button>
+        <p-button label="Approve" severity="success" (click)="approveLeave(selectedEmployee())"></p-button> 
+      </div>
+      </div>
+    </p-card>
+  </ng-container>
+</p-dialog>

@@ -1,0 +1,332 @@
+ion-content > div {
+  padding: 10px;
+}
+:host ::ng-deep .employee-card {
+    display: flex;
+    flex-direction: column;
+    margin: 10px;
+    // .p-card {
+      .p-card-body{
+        padding: 0 !important;
+      // }
+    }
+    // box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+  }
+  
+  ion-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: 10px;
+  }
+  
+  .card-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 5px;
+    // border-bottom: 1px solid #e4e4e4;
+  }
+  
+  .card-item strong {
+    flex: 2;
+    font-weight: bold;
+    align-self: self-start;
+  }
+  
+  .card-item span {
+    flex: 2;
+    text-align: left;
+  }
+  ion-header{
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 15px;
+    background-color: #d32f2f;
+    color: #fafafa;
+  }
+  .action-buttons {
+    display: flex;
+    justify-content:center;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+
+  .button-10 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 14px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    border-radius: 6px;
+    border: none;
+  
+    color: #fff;
+    background-origin: border-box;
+    box-shadow: 0px 0.5px 1.5px rgba(54, 122, 246, 0.25), inset 0px 0.8px 0px -0.25px rgba(255, 255, 255, 0.2);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  
+  .button-10:focus {
+    box-shadow: inset 0px 0.8px 0px -0.25px rgba(255, 255, 255, 0.2), 0px 0.5px 1.5px rgba(54, 122, 246, 0.25), 0px 0px 0px 3.5px rgba(58, 108, 217, 0.5);
+    outline: 0;
+  }
+
+  .bg-success {
+    background: linear-gradient(180deg, #00A550 0%, #00A550 100%);
+  }
+
+  .bg-danger {
+    background: linear-gradient(180deg, #ff2525 0%, #f63636 100%);
+  }
+
+
+  ion-modal {
+    --height: 50%;
+    --border-radius: 16px;
+    --box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  }
+  
+  ion-modal::part(backdrop) {
+    background: rgba(209, 213, 219);
+    opacity: 1;
+  }
+  
+ ::ng-deep .monthly-card {
+    border-radius: 10px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    .monthly-card-content{
+      display: flex;
+      flex-direction: unset;
+      justify-content: space-between;
+      font-family: var(--ion-font-family);
+   
+    }
+    .profile-pic {
+      width: 70px;
+      height: 70px;
+      --border-radius: 10% !important;
+    }
+    .monthly-card-label{
+     
+      h2 {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+    }
+
+
+ 
+ }
+
+ .calendar-card {
+  width: auto;
+  height: 75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+}
+
+.calendar-header {
+  background-color: #d32f2f;
+  color: white;
+  font-weight: bold;
+  font-size: 1rem;
+  width: 100%;
+  text-align: center;
+  padding: 10px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.calendar-date {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #747272;
+}
+.employee-card {
+  margin-bottom: 1rem;
+  padding: 0 !important;
+}
+.employee-card:first-of-type {
+  margin-top: 5rem !important;
+}
+.employee_month_dashboard{
+  // box-shadow: rgba(0, 0, 0, 0.35) 0px 0px 5px 15px !important;
+  border-radius: 10px;
+}
+.status-card {
+  margin-top: 1rem;
+  background: #f9f9f9; /* Light background for differentiation */
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.card-item {
+  margin-bottom: 0.5rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.custom-heading {
+  position: relative;
+  color: red;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.table-container{
+  position: relative;
+  border: 1px solid gray;
+  border-radius: 5px;
+  margin-top: 30px;
+}
+.applied-leaves-heading {
+  position: absolute;
+  z-index: 999;
+  top: -22px;
+  background: white;
+  padding: 8px;
+  margin-bottom: 8px; /* Adds spacing between the heading and the table */
+  display: inline-block; /* Ensures the border wraps tightly around the text */
+  font-weight: bold;
+  text-transform: capitalize;
+
+}
+
+.employee-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 16px; /* Adds space between the avatar and details */
+    position: fixed;
+    width: 100%;
+    z-index: 1011;
+    padding-right: 31px;
+    background: white;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    inset-inline: 0;
+  padding-left: 5px;
+}
+
+.employee-avatar {
+  border: 2px solid #ccc; /* Optional styling for the avatar border */
+}
+
+.employee-details {
+  position: relative;
+  right: 15px;
+}
+
+.employee-info h2 {
+  margin: 0;
+  font-size: 16px;
+  span {
+    position: relative;
+    bottom: 18px;
+  };
+}
+
+.employee-details p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: gray;
+}
+.mt-10 {
+  margin-top: 10px;
+}
+
+.approved {
+  color: #15803D;
+  background: #DCFCE7;
+}
+::ng-deep .panel {
+  .p-panel-header{
+    padding: 0 !important;
+  }
+}
+.admin-name{
+  font-weight: 600;
+}
+.no-data-message {
+  position: relative;
+  text-align: center;
+  padding: 30px 20px;
+  background: linear-gradient(135deg, #FFDADA, #FFC0C0); // Soft gradient
+  border-radius: 12px;
+  box-shadow: 0px 5px 15px rgba(255, 0, 0, 0.15);
+  width: 380px;
+  margin: auto;
+  overflow: hidden;
+  transition: all 0.3s ease-in-out;
+  border: 1px solid #FF7F7F; // Soft border
+}
+
+.no-data-message:hover {
+  box-shadow: 0px 8px 20px rgba(255, 0, 0, 0.2);
+}
+
+.no-data-message h2 {
+  font-size: 22px;
+  font-weight: bold;
+  color: #C70039;
+  margin-bottom: 10px;
+}
+
+.no-data-message p {
+  font-size: 15px;
+  color: #8B0000;
+  margin-bottom: 15px;
+}
+
+/* Stylish Button */
+.request-leave-btn {
+  background: #FF4C4C;
+  border: none;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+.request-leave-btn:hover {
+  background: #FF2E2E;
+  box-shadow: 0px 3px 10px rgba(255, 0, 0, 0.3);
+}
+
+/* Improved Wave Divider */
+.wave-divider {
+  z-index: 2; /* Ensure it's above the background */
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+.no-data-message-flex {
+    margin: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+ .p-drawer-content {
+  padding: 0 !important;
+}

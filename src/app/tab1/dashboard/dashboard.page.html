@@ -1,0 +1,111 @@
+<ion-content class="font-poppins">
+  @if (this.loaderService.isLoading()) {
+    <app-skeleton-loader></app-skeleton-loader>
+  }
+  <!-- Profile Card -->
+  <div class="profile-card">
+    <div class="top-container">
+      <figure>
+        <img src="../../../assets/images/e_logo.png" alt="Logo" />
+      </figure>
+      <div class="btn-container">
+        <ion-buttons class="notifications-icon">
+          <ion-icon name="notifications-outline" slot="icon-only"></ion-icon>
+        </ion-buttons>
+        <ion-buttons (click)="logout()">
+          <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+        </ion-buttons>
+      </div>
+    </div>
+    <img src="https://i.pravatar.cc/300?u=a" alt="Profile" class="profile-pic" />
+    <h2>Welcome back,</h2>
+    <h3>{{ empName?.empName | titlecase }}</h3>
+  </div>
+
+  <!-- Employee Dashboard -->
+  <div *ngIf="dashBoardType() === 'employeeDashbord' || 'teamLeadDashbord' ">
+    <div class="dashboard">
+      <div class="dashboard-header">
+        <h4>Dashboard</h4>
+        <p-button label="Leave History" icon="pi pi-arrow-right" iconPos="right" styleClass="leave-history-btn" (click)="navigateToTab3()" size="small"></p-button>
+      </div>
+      <div class="stats-grid" [ngClass]="{'stats-flex' : dashBoardType() === 'teamLeadDashbord'}">
+        <p-card 
+          class="card-container" 
+          *ngFor="let stat of stats" 
+          (click)="openModal(stat?.modal_type, employeeData())"
+          [ngClass]="{
+            'team-lead-card w-48 employee-card-back ': dashBoardType() === 'teamLeadDashbord', 
+            'employee-card ': dashBoardType() !== 'teamLeadDashbord'
+          }">
+          <ng-template pTemplate="content">
+            <span>
+              <i [class]="stat?.iconName ?? 'pi pi-calendar'" class="icon"></i>
+              <h3 class="icon-head" *ngIf="stat.tag === 'month'">{{ leaveMonthCounts() }}<sub class="sub"></sub></h3>
+              <h3 class="icon-head" *ngIf="stat.tag === 'year'">{{ leaveYearCounts() }}<sub class="sub">/15</sub></h3>
+            </span>
+            <p [ngClass]="{
+              'card-container-para': dashBoardType() === 'teamLeadDashbord', 
+            }">{{ stat.label }}</p>
+          </ng-template>
+        </p-card>
+      </div>
+      <!--  -->      
+        @if (dashBoardType() === 'teamLeadDashbord') {
+        <div class="colleagues-section font-poppins"> 
+          <div class="colleagues-header">
+            <h4>Colleagues on leave</h4>
+            <p-button 
+              label="Full List" 
+              icon="pi pi-arrow-right" 
+              iconPos="right" 
+              styleClass="full-list-btn font-poppins" 
+              size="small">
+            </p-button>
+          </div>
+
+
+          <!-- Swiper container -->
+          <div class="swiper-container colleagues-list">
+            <div class="swiper-wrapper">
+              <!-- Each card becomes a slide -->
+              <p-card *ngFor="let colleagueStats of colleagues" class="swiper-slide card-container team-lead-card">
+                <!-- {{colleagueStats }} -->
+                <ng-template pTemplate="content">
+                  <div class="colleague-info">
+                    <div class="info">
+                      <i class="pi pi-calendar" style="font-size: 1.5rem;"></i>
+                      <h5>{{ colleagueStats?.approved_leave_data[0]?.dates }}</h5>
+                    </div>
+                    <div>
+                      <h5 class="font-poppins">{{ colleagueStats.employee_name | titlecase }}</h5>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-card>
+            </div>
+            <!-- Swiper pagination -->
+            <div class="swiper-pagination"></div>
+          </div>
+        </div>
+      }
+      
+      
+      <!--  -->
+    </div>
+  </div>
+
+  
+
+    <!-- PrimeNG Drawer -->
+     @if (drawerContent) {
+       <p-drawer [header]="modalTitle" [(visible)]="drawerVisible"  position="full" class="drawer">
+        <app-team-details [teamLeadData]="drawerContent" (closeDrawer)="test($event)"></app-team-details>
+    </p-drawer>
+
+     }
+    
+  <!-- Toast and Confirm Dialog -->
+  <!-- <p-toast></p-toast> -->
+  <p-confirmdialog key="positionDialog" [position]="position"></p-confirmdialog> 
+</ion-content>
