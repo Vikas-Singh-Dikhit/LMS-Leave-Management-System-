@@ -1,0 +1,219 @@
+<app-header></app-header>
+
+<p-card class="form-container font-poppins" styleClass="form-container">
+  <div class="container">
+    <div class="brand-title">
+      <h2>Leave Application Form</h2>
+      <p>Please provide information about your leave.</p>
+    </div>
+    <form [formGroup]="leaveForm" (ngSubmit)="onSubmit()" class="inputs">
+      @if (this.userType === 'teamLead') {
+
+        <div class="p-field select-leave-emp-container">
+          @let selectedEmployee = this.leaveForm.get('selectedEmployee')?.value;
+          @if (isEmployeeSelected()) {
+            <div class="card flex items-center gap-2 flex-wrap is-emplyee-selected">
+              <p-message severity="secondary" text="Applying leave for:" class="p-m-0 p-p-2"> 
+                <p-chip class="custom-chip"  [label]="selectedEmployee?.name"/> 
+                <p-button 
+                icon="pi pi-times" 
+                class="p-button-rounded p-button-text p-button-sm close-button"
+                (click)="clear()"
+              ></p-button>
+              </p-message>
+            </div>
+          } @else {
+            <p-checkbox
+              class="p-mr-2"
+              [binary]="true"
+              formControlName="applyForTeam"
+              (onChange)="onApplyForTeamChange($event)"
+            ></p-checkbox>
+            <label class="p-ml-2">Apply leave for team member? 📝👥</label>
+          }
+          <!-- Employee Selection Dialog -->
+            <p-dialog 
+            class="select-leave-emp"
+            header="Select Team Member" 
+            [(visible)]="displayEmployeeDialogTl" 
+            [modal]="true" 
+            [style]="{ width: '65%' }"
+            (onHide)="onDialogCloseTl()">
+            
+            <p-listbox 
+              [options]="employeesList" 
+              optionLabel="name" 
+              formControlName="selectedEmployee">
+            </p-listbox>
+    
+            <div class="dialog-footer">
+              <p-button label="Confirm" (click)="confirmEmployeeSelection()" severity="success" />
+            </div>
+          </p-dialog>
+        </div>
+      }
+      
+      <div class="p-field">
+        <label for="leave_category">Leave Type</label>
+        <p-dropdown
+          id="leave_category"
+          formControlName="leave_category"
+          [options]="leaveOptions"
+          placeholder="Choose leave type"
+        ></p-dropdown>
+        <small
+          *ngIf="leaveForm.get('leave_category')?.touched && leaveForm.get('leave_category')?.invalid"
+          class="p-error"
+        >
+          Leave type is required.
+        </small>
+      </div>
+
+      <div class="p-field">
+        <label for="dateRange">Select Date</label>
+        <p-datepicker
+          id="dateRange"
+          class="date-picker-container"
+          formControlName="dateRange"
+          [showIcon]="true"
+          [selectionMode]="'multiple'"
+          [readonlyInput]="true"
+          [minDate]="today"
+        ></p-datepicker>
+        <small
+          *ngIf="leaveForm.get('dateRange')?.touched && leaveForm.get('dateRange')?.invalid"
+          class="p-error"
+        >
+          Start and End date are required.
+        </small>
+      </div>
+
+      <div class="p-field half-day-container">
+        <p-checkbox
+          [binary]="true"
+          formControlName="isChecked"
+          (onChange)="onCheckboxChange($event)"
+          [disabled]="!leaveForm.get('dateRange')?.value?.length"
+          [ngStyle]="{
+            'pointer-events': leaveForm.get('dateRange')?.value?.length ? 'auto' : 'none'
+          }"
+        ></p-checkbox>
+        <label class="p-ml-2">Is there any half day you want?</label>
+
+        <p-dialog
+          header="🗓️✨ Select Half-Day's 🕒"
+          [(visible)]="displayHalfDayDialog"
+          [modal]="true"
+          [closable]="true"
+          [style]="{ width: '85%' }"
+          (onHide)="hideHalfDayDialog()"
+        >
+          <p-carousel [value]="halfDayDates" [numVisible]="1" [numScroll]="1">
+            <ng-template let-date pTemplate="item">
+              <div class="date-box">
+                <div class="popup-container">
+                  <p-selectbutton
+                    [options]="stateOptions"
+                    formControlName="isHalfDayControls"
+                    optionLabel="label"
+                    (onChange)="onHalfDayChange($event, halfDayDates.indexOf(date))"
+                    class="p-text-btn"
+                  ></p-selectbutton>
+                  <p-message
+                    class="p-text-button"
+                    severity="error"
+                  > {{date.dates}} </p-message>
+                </div>
+              </div>
+            </ng-template>
+          </p-carousel>
+        </p-dialog>
+      </div>
+
+      <div class="p-field">
+        <label for="description">Description</label>
+        <textarea
+          rows="5"
+          id="description"
+          formControlName="description"
+          class="p-inputtext"
+          placeholder="Enter description..."
+        ></textarea>
+        <small
+          *ngIf="leaveForm.get('description')?.touched && leaveForm.get('description')?.invalid"
+          class="p-error"
+        >
+          Description must be at least 10 characters.
+        </small>
+      </div>
+
+      <ion-button
+        shape="round"
+        expand="block"
+        color="danger"
+        type="submit"
+        [disabled]="leaveForm.invalid"
+        >Apply Leave</ion-button
+      >
+    </form>
+  </div>
+</p-card>
+@if (displayEmployeeDialog) {
+  <p-dialog
+    header="Employee Leave Details"
+    [(visible)]="displayEmployeeDialog"
+    [modal]="true"
+    [style]="{ width: '80%' }"
+    (onHide)="onDialogClose()"
+    class="employee-leave-dialog"
+  >
+    <ng-container >
+      <p-card class="employee-card employee_month_dashboard mt-1em">
+        <!-- Main card content -->
+        <div class="table-container">
+          <div class="applied-leaves-heading">
+            <strong>Applied Leave's:</strong>
+          </div>
+          <p-table [value]="employeesLeaveDataList()?.leave_request_data" class="status-table">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="custom-heading">Leave Date</th>
+                <th class="custom-heading">Leave Type</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-leave>
+              <tr>
+                <td>{{ leave?.dates }}</td>
+                <td>{{ leave?.leaveType }}
+                  @if (leave?.halfDayType) {
+                    <span>
+                      ({{ (leave?.halfDayType && leave?.halfDayType) === 'First Half' ? 'I' : 'II' }})
+                    </span>
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <div class="card-item">
+          <strong>Description</strong>
+          <span>{{ employeesLeaveDataList()?.description }}</span>
+        </div>
+        <div class="pop-btn-containter">
+          <p-button label="Cancel" severity="secondary" (click)="cancelDialog()" />
+          <p-button 
+          [disabled]="authService.isLoading()" 
+          [label]="authService.isLoading() ? '' : 'Confirm'"
+          severity="success" 
+          (click)="confirmDialog()">
+          
+            <ng-container *ngIf="authService.isLoading()">
+              <ion-spinner name="crescent" [ngClass]="{'spinner':authService.isLoading()}"></ion-spinner>
+            </ng-container>
+        
+          </p-button>
+        </div>
+      </p-card>
+    </ng-container>
+  </p-dialog>
+}
