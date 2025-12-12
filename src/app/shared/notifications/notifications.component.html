@@ -1,0 +1,22 @@
+<app-header></app-header>
+<ion-content>
+  <div *ngIf="notifications.length > 0; else noNotifications" class="notifications-container">
+    <div 
+      *ngFor="let notification of notifications" 
+      class="notification-card" 
+      [ngClass]="{ 'read': notification.status === 0, 'unread': notification.status === 1 }"
+      (click)="updateNotificationStatus(notification)">
+      
+      <h3 class="notification-date">{{ notification.created_at | date:'medium' }}</h3>
+      <h3 class="notification-title">{{ notification.description }}</h3>
+    </div>
+  </div>
+  
+  <!-- Show message if no notifications -->
+  <ng-template #noNotifications>
+    <p class="no-notification">No notifications available.</p>
+  </ng-template>
+  
+</ion-content>
+
+

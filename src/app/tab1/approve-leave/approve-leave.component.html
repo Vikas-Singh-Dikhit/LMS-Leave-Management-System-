@@ -55,7 +55,7 @@
   <ng-container *ngIf="selectedEmployee()">
     <p-card class="employee-card employee_month_dashboard mt-1em">
       <div class="table-container">
-        <div class="applied-leaves-heading"><strong>Applied Leave's:</strong></div>
+        <div class="applied-leaves-heading"><strong>Applied Leaves:</strong></div>
         <p-table [value]="selectedEmployee()?.leave_request_data" class="status-table">
           <ng-template pTemplate="header">
             <tr>
@@ -102,7 +102,7 @@
       <div *ngIf="showRejectInput()" class="reject-reason">
         <textarea 
         pInputTextarea
-        name="rejectReason"
+        name="rejected_reason"
         [ngModel]="rejectReason()"
         (ngModelChange)="rejectReason.set($event)"
         placeholder="Enter rejection reason"

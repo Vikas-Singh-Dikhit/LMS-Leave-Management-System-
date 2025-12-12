@@ -25,7 +25,19 @@ export class TabsPage {
 
   constructor() {
     addIcons(ionIcon);
-
+    const employeeData = JSON.parse(localStorage.getItem('employeeData') || '{}');
+    const userType = employeeData?.user_type;
+    if (userType === 4) {
+      // Project Manager -> only Home tab
+      this.tabs = [
+        {
+          label: 'Home',
+          icon: 'pi pi-home',
+          route: '/home/dashboard',
+          command: () => this.redirectTo('/home/dashboard'),
+        },
+      ];
+    } else {
     // Initialize tabs with route property
     this.tabs = [
       {
@@ -47,7 +59,7 @@ export class TabsPage {
         command: (event) => this.redirectTo('/leave-status/status'),
       },
     ];
-
+  }
     // Set default active tab based on the current route
     // this.updateActiveTab();
   }

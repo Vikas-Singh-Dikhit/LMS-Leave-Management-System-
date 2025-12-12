@@ -1,0 +1,71 @@
+<div class="dashboard">
+  <div class="dashboard-header">
+    <h4>Dashboard</h4>
+    <p-button
+      label="Leave History"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      styleClass="leave-history-btn"
+      (click)="navigateToTab3()"
+      size="small"
+    ></p-button>
+  </div>
+
+  <div class="stats-grid stats-flex">
+    <p-card
+      class="card-container team-lead-card w-48 employee-card-back"
+      *ngFor="let stat of stats"
+      (click)="openModal(stat?.modal_type, empName)"
+    >
+      <ng-template pTemplate="content">
+        <span>
+          <i [class]="stat?.iconName ?? 'pi pi-calendar'" class="icon"></i>
+          <h3 class="icon-head" *ngIf="stat.tag === 'month'">
+            {{ leaveMonthCounts() }}<sub class="sub"></sub>
+          </h3>
+          <h3 class="icon-head" *ngIf="stat.tag === 'year'">
+            {{ leaveYearCounts() }}<sub class="sub">/15</sub>
+          </h3>
+        </span>
+        <p class="card-container-para">{{ stat.label }}</p>
+      </ng-template>
+    </p-card>
+  </div>
+
+  <!-- Colleagues on Leave -->
+  <div class="colleagues-section font-poppins" *ngIf="colleagues?.length">
+    <div class="colleagues-header">
+      <h4>Colleagues on leave</h4>
+      <p-button
+        label="Full List"
+        (click)="fullList()"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        styleClass="full-list-btn font-poppins"
+        size="small"
+      ></p-button>
+    </div>
+
+    <div class="swiper-container colleagues-list">
+      <div class="swiper-wrapper">
+        <p-card
+          *ngFor="let colleagueStats of colleagues"
+          class="swiper-slide card-container team-lead-card"
+        >
+          <ng-template pTemplate="content">
+            <div class="colleague-info">
+              <div class="info">
+                <i class="pi pi-calendar" style="font-size: 1.5rem;"></i>
+                <h5>{{ colleagueStats?.approved_leave_data[0]?.dates }}</h5>
+              </div>
+              <div>
+                <h5 class="font-poppins">{{ colleagueStats.employee_name | titlecase }}</h5>
+              </div>
+            </div>
+          </ng-template>
+        </p-card>
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </div>
+</div>

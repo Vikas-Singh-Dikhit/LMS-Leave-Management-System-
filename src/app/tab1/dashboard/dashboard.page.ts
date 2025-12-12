@@ -21,6 +21,8 @@ import { CarouselModule } from 'primeng/carousel';
 import { Drawer } from 'primeng/drawer';
 import { SkeletonLoaderComponent } from 'src/app/shared/skeleton-loader/skeleton-loader.component';
 import { LoaderService } from 'src/app/services/loader.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { ToastService } from 'src/app/services/toast.service';
 
 interface Stat {
   label: string;
@@ -57,18 +59,23 @@ export class DashboardPage implements OnInit {
   protected modalController = inject(ModalController);  
   protected confirmationService = inject(ConfirmationService);
   protected loaderService = inject(LoaderService);
+  private toasterService = inject(ToastService);
   employees = signal<EmployeeLeave[]>([]);
-
+  notificationCount: number = 0; 
   private router= inject(Router);
   protected position: string = 'center';
   protected empName : any
   leavesStats : any
   teamLeadData = signal<any>(null);
   employeeData =signal<any>(null);
-  constructor() {
+  profileImage: string | null = null;
+  userId: number | null = null;
+  defaultImage = "../../../assets/images/Avatar.jpg";
+
+  constructor(private notificationService: NotificationService) {
    addIcons(ionIcons);
    this.empName = JSON.parse(localStorage.getItem('employeeData') || '{}');
-   // Current DATE MONTH AND YEARS
+
    const data = new Date(); 
    this.monthe.set(data.getMonth() + 1); 
    this.year.set(data.getFullYear());
@@ -123,18 +130,116 @@ export class DashboardPage implements OnInit {
     }); 
   }
 
-   ngOnInit() {
+  //  ngOnInit() {
+  //   const employeeDetails = this.getEmployeeDetails();
+  //   this.dashBoardType.set(employeeDetails?.user_type === 1 ? "employeeDashbord" : "teamLeadDashbord");
+
+  //   this.stats = this.getBaseStats();
+
+  //   if (this.dashBoardType() === 'teamLeadDashbord') {
+  //     this.stats = [...this.stats, ...this.getTeamLeadStats()];
+  //   }
+  //   if (this.dashBoardType() === 'adminDashbord') {
+  //     this.stats = [...this.stats, ...this.getAdminStats()];
+  //   }
+    
+  //   const employeeData = JSON.parse(localStorage.getItem('employeeData') || '{}');
+  //   const userId = employeeData?.id;
+  //   const backendBaseUrl = 'http://leave-management.ewayits.com/public/profile_images/';
+  //   this.profileImage = employeeData?.profile_image
+  //     ? (employeeData.profile_image.startsWith('http') 
+  //         ? employeeData.profile_image 
+  //         : `${backendBaseUrl}${employeeData.profile_image}`)
+  //     : this.defaultImage;
+
+  //   this.empName = employeeData?.empName || 'User';
+  //   if (userId) {
+  //     this.getNotifications(userId);
+  //   } else {
+  //     console.warn('User ID not found in localStorage!');
+  //   }
+  // }
+
+
+
+
+
+
+
+
+
+  ngOnInit() {
     const employeeDetails = this.getEmployeeDetails();
-    this.dashBoardType.set(employeeDetails?.user_type === 1 ? "employeeDashbord" : "teamLeadDashbord");
-
+    const userType = employeeDetails?.user_type;
+  console.log('userType',userType);
+    // Set dashboard type based on user_type
+    switch (userType) {
+      case 1:
+        this.dashBoardType.set("employeeDashbord");
+        break;
+      case 2:
+        this.dashBoardType.set("teamLeadDashbord");
+        break;
+      case 3:
+        this.dashBoardType.set("adminDashbord");
+        break;
+      case 4:
+        this.dashBoardType.set("projectManagerDashbord");
+        break;
+      case 5:
+        this.dashBoardType.set("hrDashbord");
+        break;
+      default:
+        this.dashBoardType.set("employeeDashbord");
+    }
+  
     this.stats = this.getBaseStats();
-
+  
+    // Append additional stats based on dashboard type
     if (this.dashBoardType() === 'teamLeadDashbord') {
       this.stats = [...this.stats, ...this.getTeamLeadStats()];
     }
+    if (this.dashBoardType() === 'adminDashbord') {
+      this.stats = [...this.stats, ...this.getAdminStats()];
+    }
+    if (this.dashBoardType() === 'projectManagerDashbord') {
+      this.stats = [...this.getProjectManagerStats()];
+    }
+    if (this.dashBoardType() === 'hrDashbord') {
+      this.stats = [...this.stats, ...this.getHRStats()];
+    }
+  
+    const employeeData = JSON.parse(localStorage.getItem('employeeData') || '{}');
+    const userId = employeeData?.id;
+    const backendBaseUrl = 'http://leave-management.ewayits.com/public/profile_images/';
+    this.profileImage = employeeData?.profile_image
+      ? (employeeData.profile_image.startsWith('http') 
+          ? employeeData.profile_image 
+          : `${backendBaseUrl}${employeeData.profile_image}`)
+      : this.defaultImage;
+  
+    this.empName = employeeData?.empName || 'User';
+  
+    if (userId) {
+      this.getNotifications(userId);
+    } else {
+      console.warn('User ID not found in localStorage!');
+    }
   }
+  
 
+  
 
+  getNotifications(userId: number) {
+    this.notificationService.getNotifications(userId).subscribe((res: any) => {
+      if (res?.status && Array.isArray(res.response)) {
+        this.notificationCount = res.unread_count || 0;
+      } else {
+        this.notificationCount = 0;
+      }
+    });
+  }
+  
   private getEmployeeDetails(): { user_type?: number } {
     return JSON.parse(localStorage.getItem('employeeData') || '{}');
   }
@@ -152,6 +257,24 @@ export class DashboardPage implements OnInit {
     ];
   }
 
+  private getAdminStats(): Stat[] {
+    return [
+      { label: '✅ Team Member Leave Requests (Approve or Reject)', value: "8", iconName: '', type: "all_employees",  modal_type: "team_lead_approve_reject"},
+    ];
+  }
+  
+  private getProjectManagerStats(): Stat[] {
+    return [
+      { label: '✅ Team Member Leave Requests (Approve or Reject)', value: "8", iconName: '', type: "all_employees",  modal_type: "team_lead_approve_reject"},
+    ];
+  }
+  
+  private getHRStats(): Stat[] {
+    return [
+      { label: '🧑‍🤝‍🧑 Employee Records', value: "-", iconName: 'pi pi-users', modal_type: 'hr_records_view' }
+    ];
+  }
+  
 
   colleagues:any = [];
 
@@ -243,18 +366,12 @@ export class DashboardPage implements OnInit {
         this.loaderService.hideLoading();
       }
         const currentYear = new Date().getFullYear();
-        const currentMonth = new Date().getMonth() + 1; // Months are zero-indexed
-
-        // Filter, transform, and calculate leave data
+        const currentMonth = new Date().getMonth() + 1; 
         const filteredData = res.data
             ?.map((employee: any) => {
                 const filteredApprovedLeaveData = employee?.approved_leave_data?.filter((leave: any) => {
-                    // console.info(leave, "leave 214");
-                    
-                    // Parse the date correctly (dd-MM-yyyy format)
                     const [day, month, year] = leave?.date?.split('-')?.map(Number) || [];
-                    const leaveDate = new Date(year, month - 1, day); // Month is zero-indexed in JS
-                    
+                    const leaveDate = new Date(year, month - 1, day);  
                     return (
                         employee.leave_status_admin === "Approved" &&
                         leaveDate instanceof Date &&
@@ -268,7 +385,6 @@ export class DashboardPage implements OnInit {
                     (sum: number, leave: any) => sum + (leave?.day || 0),
                     0
                 );
-
                 return {
                     ...employee,
                     approved_leave_data: filteredApprovedLeaveData,
@@ -276,13 +392,10 @@ export class DashboardPage implements OnInit {
                 };
             })
             .filter((employee: any) => employee?.approved_leave_data?.length > 0);
-
         const totalLeaveRequestCount = filteredData.reduce(
             (sum: number, employee: any) => sum + (employee.total_approved_leave_days || 0),
             0
         );
-
-        // Year-wise leave counts
         const yearWiseLeaveCounts = res.data?.reduce((sum: number, employee: any) => {
             const yearCount = employee?.approved_leave_data?.filter((leave: any) => {
                 const [day, month, year] = leave?.date?.split('-')?.map(Number) || [];
@@ -297,9 +410,6 @@ export class DashboardPage implements OnInit {
             }).length || 0;
             return sum + yearCount;
         }, 0);
-
-        // console.info(totalLeaveRequestCount, "totalLeaveRequestCount");
-        // Update reactive properties
         this.leaveMonthCounts.set(totalLeaveRequestCount);
         this.leaveYearCounts.set(yearWiseLeaveCounts);
         this.employeeData.set(filteredData);
@@ -318,15 +428,65 @@ export class DashboardPage implements OnInit {
   fetchColleaguesLeaves() {
     this.dashboardService.fetchEmpLeaveApproval().subscribe((res: any) => {
       if (res?.data?.length) {
-        this.colleagues = res.data.filter(
-          (item: { leave_status_team?: string }) => item.leave_status_team === "Approved"
-        );
-        console.info(this.colleagues, "this.colleagues 123");
+        this.colleagues = res.data
+          .filter(
+            (item: { leave_status_team?: string; leave_status_admin?: string }) =>
+              item.leave_status_team === "Approved" && item.leave_status_admin === "Approved"
+          )
       } else {
-        this.colleagues = []; // Ensure it's always an array
+        this.colleagues = []; 
       }
       console.info(res, "res 123");
-      // this.employees.set(res.data);
     });
+  }
+  
+
+  notifications() {
+    this.router.navigate(['/notifications']);
+  }
+
+  fullList(){
+    this.router.navigate(['home/upcomming-leaves'])
+  }
+
+  onFileSelected(event: Event) {
+    const inputElement = event.target as HTMLInputElement;
+    if (!inputElement.files || inputElement.files.length === 0) {
+      return;
+    }
+    const file = inputElement.files[0];
+    const employeeData = JSON.parse(localStorage.getItem('employeeData') || '{}');
+    const userId = employeeData?.id ?? null;
+    if (!userId) {
+      return;
+    }
+    const formData = new FormData();
+    formData.append("profile_image", file);
+    formData.append('user_id', userId);
+    formData.forEach((value, key) => {
+      console.log(key, value);
+    });
+  
+    this.dashboardService.uploadProfileImage(formData).subscribe(
+      (response: any) => {
+        if (response && response.image) {
+          this.profileImage = response.image;
+          this.updateLocalStorage(response.image);
+          this.toasterService.showSuccess('Added', 'The profile photo is added.');
+        } else {
+          console.warn('Upload response did not contain an image URL:', response);
+        }
+      },
+      error => {
+        console.error('Upload failed:', error);
+      }
+    );
+  }
+
+  // Update Local Storage with New Image
+  updateLocalStorage(newImage: string) {
+    const employeeData = JSON.parse(localStorage.getItem('employeeData') || '{}');
+    employeeData.profile_image = newImage;
+    localStorage.setItem('employeeData', JSON.stringify(employeeData));
   }
 }

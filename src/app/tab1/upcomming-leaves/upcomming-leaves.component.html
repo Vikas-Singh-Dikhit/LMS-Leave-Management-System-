@@ -1,0 +1,42 @@
+<app-header></app-header>
+<ion-content class="content font-poppins">
+  <ng-container>
+    <div class="status-container">
+      <div class="filter-btn-container">
+        <p-button 
+          *ngFor="let filter of filters" 
+          [label]="filter.label" 
+          [severity]="selectedStatus === filter.value ? 'primary' : 'secondary'"
+          [class.active]="selectedStatus === filter.value"
+          (click)="setFilter(filter.value)">
+        </p-button>
+      </div>
+
+      <ng-container *ngIf="filteredLeaves.length; else noData">
+        <p-card *ngFor="let item of filteredLeaves" class="p-card card-containers">
+          <p-header>
+            <div>
+              <div class="flex-container">
+                <h4 class="p-card-title">{{ item?.leave_category ?? 'N/A' | titlecase }} Leave</h4>
+                <h4 class="p-card-title">{{ item?.employee_name ?? 'N/A' | titlecase }}</h4>
+              </div>
+              <p class="p-card-subtitle">
+                <span>Leave Date: {{ item?.date }}</span>
+                <!-- <p-tag severity="info">{{ item?.leave_days }}</p-tag> -->
+              </p>
+            </div>
+          </p-header>
+        </p-card>
+      </ng-container>
+
+      <ng-template #noData>
+        <div class="no-data-message">
+          <p>No leaves found.</p>
+        </div>
+      </ng-template>
+    </div>
+  </ng-container>
+</ion-content>
+
+
+

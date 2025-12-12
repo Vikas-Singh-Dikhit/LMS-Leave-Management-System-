@@ -44,20 +44,22 @@ export class LoginPage implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.loginForm.valid) {
-      const payload = this.loginForm.value;
-      this.authService.login(payload,() => {
-        this.loginForm.reset(); // Reset form on success
-    });
-    } else {
-      console.log('Form is not valid');
-    }
+    if (!this.loginForm.valid) return;
+    this.authService.login(this.loginForm.value, () => this.loginForm.reset());
   }
-
+  
   togglePasswordVisibility(): void {
     this.isPasswordVisible.set(!this.isPasswordVisible());
   }
   async onSignIn() {
     this.loading = true; 
   }
+
+  limitPhoneNumber(event: any) {
+    let value = event.target.value.replace(/\D/g, '').slice(0, 10);
+    event.target.value = value;
+    this.loginForm.get('phone')?.setValue(value);
+  }
+  
+  
 }
