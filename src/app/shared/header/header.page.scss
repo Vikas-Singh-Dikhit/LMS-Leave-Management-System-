@@ -121,3 +121,18 @@ ion-menu-button {
 ::ng-deep .log-out {
   background-color: #b71c1c !important;
 }
+
+.notification-button {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  padding: 2px 5px;
+  border-radius: 50%;
+  z-index: 10;
+}
+

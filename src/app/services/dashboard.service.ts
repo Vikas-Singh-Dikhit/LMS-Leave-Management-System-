@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Data } from '@angular/router';
+import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 const BASE_URL = environment.baseUrl;
@@ -46,5 +47,28 @@ export class DashboardService {
 
   rejectLeave(payload :any) {
     return this.http.post(`${BASE_URL}rejectLeaveByTeam`, payload)
+  }
+
+  approveLeaveByAdmin(payLoad:any) {
+    return this.http.post(`${BASE_URL}approvedLeaveByAdmin`, payLoad)
+  }
+
+  rejectLeaveByAdmin(payload :any) {
+    return this.http.post(`${BASE_URL}rejectLeaveByAdmin`, payload)
+  }
+
+  getUpcomingLeaves(payload: { team_lead_id: number }) {
+    return this.http.post(`${BASE_URL}getUpcomingLeaves`, payload);
+  }
+  uploadProfileImage(payload: any) {
+    return this.http.post(`${BASE_URL}profileImages`, payload);
+  }
+  
+  approveLeaveByPM(payLoad:any) {
+    return this.http.post(`${BASE_URL}approveLeaveByProjectManager`, payLoad)
+  }
+
+  rejectLeaveByPM(payload :any) {
+    return this.http.post(`${BASE_URL}rejectLeaveByProjectManager`, payload)
   }
 }

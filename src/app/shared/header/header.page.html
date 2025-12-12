@@ -5,9 +5,13 @@
     </ion-buttons>
     <ion-title class="header-title">{{currentRoute()}}</ion-title>
     <ion-buttons slot="end">
-      <ion-button>
-        <ion-icon class="white-text" slot="icon-only" name="notifications-outline"></ion-icon>
+      <ion-button (click)="notifications()" class="notification-button">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        <ion-badge *ngIf="notificationCount > 0" class="notification-badge">
+          {{ notificationCount }}
+        </ion-badge>
       </ion-button>
+      
       <ion-button (click)="logout()">
         <ion-icon class="white-text" slot="icon-only" name="log-out-outline"></ion-icon>
       </ion-button>

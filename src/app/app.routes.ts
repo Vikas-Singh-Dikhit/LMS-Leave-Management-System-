@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guard/auth.guard';
 import { loginGuard } from './guard/login.guard';
+import { NotificationsComponent } from './shared/notifications/notifications.component';
 
 export const routes: Routes = [
   {
@@ -21,6 +22,12 @@ export const routes: Routes = [
   {
     path: 'header',
     loadComponent: () => import('./shared/header/header.page').then( m => m.HeaderPage),
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'notifications',
+    component: NotificationsComponent,
     canActivate: [authGuard],
   },
 ];

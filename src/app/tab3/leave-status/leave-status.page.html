@@ -92,7 +92,7 @@
   </ion-infinite-scroll> -->
 </ion-content>
 
-<p-dialog
+<!-- <p-dialog
   header="Employee Leave Details"
   [(visible)]="displayEmployeeDialog"
   [modal]="true"
@@ -102,8 +102,7 @@
 >
   <ng-container *ngIf="selectedEmployee">
     <p-card class="employee-card employee_month_dashboard mt-1em">
-      <!-- Main card content -->    
-      <!-- Leave Request Data in a Table  -->
+
       <div class="table-container">
         <div class="applied-leaves-heading">
           <strong>Applied Leave's:</strong>
@@ -130,7 +129,7 @@
         </p-table>
       </div>
       
-      <!-- <div class="card-item mt-10">
+       <div class="card-item mt-10">
         <strong>Leave Status Lead</strong>
         <span class="approved">{{ selectedEmployee.leave_status_team }}</span>
       </div>
@@ -142,13 +141,13 @@
           </span>
         </span>
       </div>  -->
-      <div class="card-item">
+      <!-- <div class="card-item">
         <strong>Description</strong>
         <span>{{ selectedEmployee.description }}</span>
-      </div>
+      </div> -->
 
       <!-- Rejector Information -->
-      <div *ngIf="selectedEmployee.rejected_name && selectedEmployee.rejected_name !== 'N/A' || 
+      <!-- <div *ngIf="selectedEmployee.rejected_name && selectedEmployee.rejected_name !== 'N/A' || 
                    selectedEmployee.rejected_reason && selectedEmployee.rejected_reason !== 'N/A'">
         <div class="card-item">
           <strong>Rejector Name:</strong>
@@ -161,4 +160,63 @@
       </div>
     </p-card>
   </ng-container>
+</p-dialog> --> 
+
+
+
+<p-dialog
+  header="Employee Leave Details"
+  [(visible)]="displayEmployeeDialog"
+  [modal]="true"
+  [style]="{ width: '80%', 'max-width': '600px' }"
+  (onHide)="onDialogClose()"
+  class="employee-leave-dialog"
+>
+  <ng-container *ngIf="selectedEmployee">
+    <!-- Leave Request Data in a Table -->
+    <div class="table-container">
+      <div class="applied-leaves-heading">
+        <strong>Applied Leaves:</strong>
+      </div>
+      <p-table [value]="selectedEmployee.leave_request_data" class="status-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="custom-heading">Leave Date</th>
+            <th class="custom-heading">Leave Type</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-leave>
+          <tr>
+            <td>{{ leave?.date }}</td>
+            <td>{{ leave?.leaveType }} 
+              @if (leave?.halfDayType) {
+                <span>({{ leave?.halfDayType === 'First Half' ? 'I' : 'II' }})</span>
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <!-- Leave Description -->
+    <div class="card-item description-container">
+      <strong>Description:</strong>
+      <span>{{ selectedEmployee.description }}</span>
+    </div>
+
+    <!-- Rejector Information -->
+    <div *ngIf="selectedEmployee.rejected_name && selectedEmployee.rejected_name !== 'N/A' || 
+                 selectedEmployee.rejected_reason && selectedEmployee.rejected_reason !== 'N/A'">
+      <div class="card-item">
+        <strong>Rejector Name:</strong>
+        <span>{{ selectedEmployee.rejected_name }}</span>
+      </div>
+      <div *ngIf="selectedEmployee.rejected_reason && selectedEmployee.rejected_reason !== 'N/A'" class="card-item">
+        <strong>Reject Reason:</strong>
+        <span>{{ selectedEmployee.rejected_reason }}</span>
+      </div>
+    </div>
+  </ng-container>
 </p-dialog>
+
+

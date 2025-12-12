@@ -63,7 +63,7 @@
     </ion-card>
   }
   @if(modalType === 'employee_month_dashboard'){
-    <p-panel class="panel">  
+    <!-- <p-panel class="panel">  
       <div class="employee-info">
         <p-avatar
           class="employee-avatar"
@@ -77,14 +77,14 @@
         </div>
         <h2><p-avatar image='../../../assets/icon/leader.svg'></p-avatar><span> {{ employeesLeaveDataList()[0]?.team_lead_name }}</span></h2>
       </div>
-    </p-panel>
+    </p-panel> -->
     
     <p-card *ngFor="let employee of employeesLeaveDataList()" class="employee-card employee_month_dashboard mt-1em">
       <!-- Main card content -->    
      <!-- Leave Request Data in a Table  -->
       <div *ngIf="employee.approved_leave_data?.length > 0" class="table-container">
         <div class="applied-leaves-heading">
-          <strong>Applied Leave's:</strong>
+          <strong>Applied Leaves:</strong>
         </div>
         <p-table [value]="employee.approved_leave_data" class="status-table">
           <ng-template pTemplate="header">
@@ -102,11 +102,11 @@
         </p-table>
       </div>
       <div class="card-item mt-10">
-        <strong>Leave Status Lead</strong>
+        <strong>TL Status</strong>
         <span class="approved">{{ employee.leave_status_team }}</span>
       </div>
       <div class="card-item">
-        <strong>Leave  Status Admin</strong>
+        <strong>Admin Status</strong>
         <span class="approved">{{ employee.leave_status_admin }} (<span class="admin-name">{{employee?.approved_admin_name?.split(' ')[0]+ ' Sir'}}</span>) </span>
       </div> 
       <div class="card-item">

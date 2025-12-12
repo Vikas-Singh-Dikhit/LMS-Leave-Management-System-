@@ -14,8 +14,8 @@
       <input
         formControlName="phone"
         placeholder="Phone Number"
-        type="tel"
-        maxlength="10"
+        type="number"
+        (input)="limitPhoneNumber($event)"
       />
     </ion-item>
     <div *ngIf="loginForm.get('phone')?.invalid && loginForm.get('phone')?.touched" class="error">

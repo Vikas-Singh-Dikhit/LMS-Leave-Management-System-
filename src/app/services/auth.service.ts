@@ -37,6 +37,7 @@ export class AuthService {
         if (res?.status===true) {
           this.loginData.set(res);
           this.setAuthCredential();
+          this.toasterService.showSuccess('Login Successful', 'Welcome back!');
           onSuccess?.();          
         }
       },
@@ -82,6 +83,9 @@ export class AuthService {
       empName,
       id,
       user_type:this.loginData().data?.user_type ?? this.loginData().data?.user_type,
+      mode:this.loginData().data?.user_type === 3 ? "admin" : this.loginData().data?.user_type === 2 ? "team": this.loginData().data?.user_type === 4 ? "pm" : "employee",
+      team_lead_auto_id:this.loginData().data?.team_lead_auto_id ?? null,
+      profile_image:this.loginData().data?.profile_image ?? this.loginData().data?.profile_image,
     };
 
     try {

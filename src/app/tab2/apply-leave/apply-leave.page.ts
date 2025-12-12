@@ -259,52 +259,35 @@ cancelDialog() {
   this.displayEmployeeDialog = false;
 }
 
-// Confirm action
+
 confirmDialog() {
   if (this.employeesLeaveDataList()) {
-    const payload = this.employeesLeaveDataList()
+    const payload = this.employeesLeaveDataList();
     this.authService.isLoading.set(true);
-    if (this.leaveForm.get('applyForTeam')?.value) {
-      this.commonService.applyLeaveForMember(payload).subscribe({
-        next: (res: any) => {
-          this.authService.isLoading.set(false);
-          if (res?.status) {
-            this.toasterService.showSuccess('Success', 'Leave applied successfully.');
-            this.leaveForm.reset();
-            this.displayEmployeeDialog = false;
-            setTimeout(() => {
-              this.redirectTo('/leave-status/status');
-            }, 2000);
-          }
-        },
-        error: (err) => {
-          this.authService.isLoading.set(false);
-          this.toasterService.showError('Error', 'Failed to apply leave. Please try again.');
-          console.error('Error applying leave:', err);
+
+    this.commonService.submitLeaveWithNotification(payload).subscribe({
+      next: (res: any) => {
+        this.authService.isLoading.set(false);
+        if (res?.status) {
+          this.toasterService.showSuccess('Success', 'Leave applied and notification sent.');
+          this.leaveForm.reset();
+          this.displayEmployeeDialog = false;
+          setTimeout(() => {
+            this.redirectTo('/leave-status/status');
+          }, 2000);
+        } else {
+          this.toasterService.showError('Error', 'Something went wrong. Please try again.');
         }
-      });
-    } else {
-      this.commonService.applyLeave(payload).subscribe({
-        next: (res: any) => {
-          this.authService.isLoading.set(false);
-          if (res?.status) {
-            this.toasterService.showSuccess('Success', 'Leave applied successfully.');
-            this.leaveForm.reset();
-            this.displayEmployeeDialog = false;
-            setTimeout(() => {
-              this.redirectTo('/leave-status/status');
-            }, 2000);
-          }
-        },
-        error: (err) => {
-          this.authService.isLoading.set(false);
-          this.toasterService.showError('Error', 'Failed to apply leave. Please try again.');
-          console.error('Error applying leave:', err);
-        }
-      });
-    }
+      },
+      error: (err) => {
+        this.authService.isLoading.set(false);
+        this.toasterService.showError('Error', 'Something went wrong while applying leave.');
+        console.error('Leave or notification error:', err);
+      }
+    });
   }
 }
+
 redirectTo(url: string) {
   this.router.navigateByUrl(url);
 }
